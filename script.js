@@ -1,0 +1,3 @@
+const address=document.getElementById('contract').textContent.trim();
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(address);document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),1600)}catch{prompt('Copy contract address:',address)}});
+document.getElementById('year').textContent=new Date().getFullYear();
