@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add ERT to MetaMask</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #0f1115; color: #eee; }
+    .box { text-align: center; padding: 24px; max-width: 420px; }
+    button { font-size: 16px; padding: 12px 22px; border: 0; border-radius: 10px; background: #f6851b; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    #msg { margin-top: 14px; min-height: 1.4em; font-size: 14px; color: #bbb; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Elon Richest Token (ERT)</h1>
+    <button id="addBtn">Add ERT to MetaMask</button>
+    <p id="msg"></p>
+  </div>
+
+  <script>
+   
+    const TOKEN = {
+      address: '0x5057303BA80D743ab589395592C165841935f995',
+      symbol: 'ERT',     
+      decimals: 18,  
+      image: 'https://peter056franken.github.io/elon-richest-token/logo.png',
+    };
+    const MAINNET_CHAIN_ID = '0x1';
+    // ──────────────────────────────────────────────────────────────
+
+    const btn = document.getElementById('addBtn');
+    const msg = document.getElementById('msg');
+    const say = (t) => { msg.textContent = t; };
+
+    async function ensureMainnet(provider) {
+      const current = await provider.request({ method: 'eth_chainId' });
+      if (current === MAINNET_CHAIN_ID) return;
+      await provider.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: MAINNET_CHAIN_ID }],
+      });
+    }
+
+    btn.addEventListener('click', async () => {
+      const provider = window.ethereum;
+      if (!provider) {
+        say('install metamask.');
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await provider.request({ method: 'eth_requestAccounts' });
+        await ensureMainnet(provider);
+
+        const added = await provider.request({
+          method: 'wallet_watchAsset',
+          params: { type: 'ERC20', options: TOKEN },
+        });
+        console.log(TOKEN)
+        say(added ? 'increase your wallet' : 'unincrease.');
+      } catch (e) {
+       
+        say(e && e.code === 4001 ? 'refer your request.' : `error: ${e && e.message ? e.message : e}`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
